@@ -11,7 +11,7 @@ async def start_auto_worker(
     interval: int = 30,
     user: User = Depends(get_current_user),
 ):
-    start_worker(interval_minutes=interval)
+    start_worker(interval_minutes=interval, user_id=user.id)
     return {"message": f"Auto-worker started (every {interval} min)", "status": get_worker_status()}
 
 

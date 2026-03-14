@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, desc
 from database import get_db
@@ -21,7 +21,6 @@ async def list_saudi_companies(user: User = Depends(get_current_user)):
 @router.post("/search", response_model=list[JobResponse])
 async def search_jobs(
     request: JobSearchRequest,
-    background_tasks: BackgroundTasks,
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):

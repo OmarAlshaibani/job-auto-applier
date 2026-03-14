@@ -25,6 +25,7 @@ AI-powered job application automation tool for Saudi Arabia job market.
 ```bash
 # Backend
 cd backend
+cp .env.example .env  # Edit .env with your settings
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
 

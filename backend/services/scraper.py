@@ -4,7 +4,6 @@ from datetime import datetime, timezone
 from typing import Optional
 import json
 import asyncio
-import re
 
 
 SAUDI_COMPANIES = [
@@ -77,6 +76,7 @@ class JobScraper:
 
     async def _search_indeed_sa(self, keywords: str, location: Optional[str] = None) -> list[dict]:
         all_jobs = []
+        seen_urls = set()
         queries = [keywords]
         for company in SAUDI_COMPANIES[:15]:
             queries.append(f"{keywords} {company}")
@@ -109,8 +109,9 @@ class JobScraper:
                         href = link.get("href", "")
                     job_url = f"https://sa.indeed.com{href}" if href.startswith("/") else (href or f"https://sa.indeed.com/jobs?q={q}")
 
-                    if job_url in [j["url"] for j in all_jobs]:
+                    if job_url in seen_urls:
                         continue
+                    seen_urls.add(job_url)
 
                     all_jobs.append({
                         "title": title_el.get_text(strip=True),

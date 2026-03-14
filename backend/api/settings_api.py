@@ -1,6 +1,8 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 from config import settings
+from models.user import User
+from .deps import get_current_user
 import os
 
 router = APIRouter(prefix="/settings", tags=["Settings"])
@@ -25,7 +27,7 @@ ENV_PATH = os.path.join(os.path.dirname(__file__), "..", ".env")
 
 
 @router.get("/ai", response_model=AISettingsResponse)
-async def get_ai_settings():
+async def get_ai_settings(user: User = Depends(get_current_user)):
     return AISettingsResponse(
         provider=settings.AI_PROVIDER,
         ollama_model=settings.OLLAMA_MODEL,
@@ -36,11 +38,10 @@ async def get_ai_settings():
 
 
 @router.post("/ai")
-async def update_ai_settings(data: AISettings):
+async def update_ai_settings(data: AISettings, user: User = Depends(get_current_user)):
     if data.provider not in ["openai", "ollama"]:
         raise HTTPException(status_code=400, detail="Provider must be 'openai' or 'ollama'")
 
-    env_lines = []
     env_vars = {}
 
     if os.path.exists(ENV_PATH):
@@ -51,6 +52,7 @@ async def update_ai_settings(data: AISettings):
                     key, val = line.split("=", 1)
                     env_vars[key.strip()] = val.strip()
 
+    # Only mutate AI-related settings while preserving other env entries.
     env_vars["AI_PROVIDER"] = data.provider
 
     if data.provider == "openai" and data.openai_key:

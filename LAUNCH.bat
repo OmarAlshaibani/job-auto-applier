@@ -10,11 +10,6 @@ echo.
 
 cd /d "%~dp0"
 
-:: Kill any existing processes
-taskkill /F /IM python.exe 2>nul
-taskkill /F /IM node.exe 2>nul
-timeout /t 2 /nobreak >nul
-
 :: Start backend
 echo [1/3] Starting backend server...
 start "Job Applier Backend" /min cmd /c "cd backend && python -m uvicorn main:app --host 0.0.0.0 --port 8000"
@@ -37,7 +32,5 @@ echo  ========================================
 echo.
 echo  Press any key to stop all servers...
 pause >nul
-
-taskkill /F /IM python.exe 2>nul
-taskkill /F /IM node.exe 2>nul
+echo Close the "Job Applier Backend" and "Job Applier Frontend" windows to stop servers.
 exit

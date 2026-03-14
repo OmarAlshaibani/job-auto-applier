@@ -44,7 +44,7 @@ async def generate_cover_letter(
 
 
 @router.post("/test")
-async def test_ai():
+async def test_ai(user: User = Depends(get_current_user)):
     ai = AIService()
     try:
         result = await ai._call_llm(

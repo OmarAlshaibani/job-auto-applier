@@ -13,6 +13,7 @@ from services.ai_service import AIService
 logger = logging.getLogger("auto_worker")
 _worker_task = None
 _worker_running = False
+_worker_user_id = None
 _worker_status = {"running": False, "last_run": None, "jobs_found": 0, "jobs_applied": 0, "errors": []}
 
 
@@ -21,11 +22,17 @@ def get_worker_status():
 
 
 async def _run_cycle():
-    global _worker_status
+    global _worker_status, _worker_user_id
     try:
         async with async_session() as db:
-            result = await db.execute(select(User))
-            users = result.scalars().all()
+            if not _worker_user_id:
+                return
+            result = await db.execute(select(User).where(User.id == _worker_user_id))
+            user = result.scalar_one_or_none()
+            if not user:
+                return
+
+            users = [user]
 
             for user in users:
                 if not user.target_job_titles:
@@ -130,11 +137,12 @@ async def _worker_loop(interval_minutes: int = 30):
     logger.info("Auto-worker stopped")
 
 
-def start_worker(interval_minutes: int = 30):
-    global _worker_task, _worker_running
+def start_worker(interval_minutes: int = 30, user_id: int = None):
+    global _worker_task, _worker_running, _worker_user_id
     if _worker_task and not _worker_task.done():
         return
     _worker_running = True
+    _worker_user_id = user_id
     _worker_task = asyncio.create_task(_worker_loop(interval_minutes))
 
 

@@ -162,7 +162,7 @@ class CompanyScraper:
                     jobs.append(self._fallback_job(company, keywords))
                     return jobs
 
-            soup = BeautifulSoup(response.text, "html.parser")
+                soup = BeautifulSoup(response.text, "html.parser")
 
             # Try to find job links from page
             all_links = soup.find_all("a", href=True)

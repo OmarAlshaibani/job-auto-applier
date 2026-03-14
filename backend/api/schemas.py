@@ -4,13 +4,13 @@ from typing import Optional
 
 
 class UserRegister(BaseModel):
-    email: str
+    email: EmailStr
     password: str
     full_name: str
 
 
 class UserLogin(BaseModel):
-    email: str
+    email: EmailStr
     password: str
 
 

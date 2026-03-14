@@ -1,5 +1,4 @@
 import os
-import json
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
 from fastapi.responses import Response
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -83,7 +82,7 @@ async def upload_cv(
         await db.commit()
         await db.refresh(user)
 
-    return {"message": "CV uploaded and profile auto-filled!", "path": file_path, "parsed_fields": parsed}
+    return {"message": "CV uploaded and profile auto-filled!", "parsed_fields": parsed}
 
 
 @router.post("/upload-photo")
@@ -109,7 +108,7 @@ async def upload_photo(
 
     user.photo_path = file_path
     await db.commit()
-    return {"message": "Photo uploaded successfully", "path": file_path}
+    return {"message": "Photo uploaded successfully"}
 
 
 @router.post("/review-field")

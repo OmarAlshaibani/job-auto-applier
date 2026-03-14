@@ -95,7 +95,7 @@ async def apply_to_job(
     except Exception as e:
         logger.error(f"Failed to save application: {e}", exc_info=True)
         await db.rollback()
-        raise HTTPException(status_code=500, detail=f"Failed to save application: {str(e)}")
+        raise HTTPException(status_code=500, detail="Failed to save application")
 
 
 @router.post("/auto-apply")
